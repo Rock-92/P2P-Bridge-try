@@ -7,6 +7,7 @@ from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
 
 from .arkitscenes import ArkitNPZ
+from .competition import CompetitionShapeNetDataset
 from .punet import get_dataset
 from .scannetpp import NPZFolderTest, ScanNetPP
 
@@ -102,6 +103,33 @@ def get_dataloader(
         test_dataset = get_dataset(
             dataset_root=opt.data.data_dir,
             split="test",
+        )
+    elif opt.data.dataset == "CompetitionShapeNet":
+        train_dataset = CompetitionShapeNetDataset(
+            root=opt.data.clean_dir,
+            split="train",
+            npoints=opt.data.get("npoints", 10000),
+            patch_size=opt.data.get("patch_size", opt.data.get("npoints", 2048)),
+            noise_std_min=opt.data.get("noise_std_min", 0.01),
+            noise_std_max=opt.data.get("noise_std_max", 0.02),
+            noise_type=opt.data.get("noise_type", "laplace"),
+            val_ratio=opt.data.get("val_ratio", 0.1),
+            seed=opt.training.seed,
+            max_samples=opt.data.get("max_train_samples", None),
+            mesh_name=opt.data.get("mesh_name", "models/model_normalized.obj"),
+        )
+        test_dataset = CompetitionShapeNetDataset(
+            root=opt.data.clean_dir,
+            split="validation",
+            npoints=opt.data.get("val_npoints", opt.data.get("npoints", 10000)),
+            patch_size=opt.data.get("patch_size", opt.data.get("npoints", 2048)),
+            noise_std_min=opt.data.get("noise_std_min", 0.01),
+            noise_std_max=opt.data.get("noise_std_max", 0.02),
+            noise_type=opt.data.get("noise_type", "laplace"),
+            val_ratio=opt.data.get("val_ratio", 0.1),
+            seed=opt.training.seed,
+            max_samples=opt.data.get("max_val_samples", None),
+            mesh_name=opt.data.get("mesh_name", "models/model_normalized.obj"),
         )
     else:
         raise NotImplementedError(f"Dataset {opt.data.dataset} not implemented!")

@@ -111,9 +111,9 @@ def to_cuda(data: Union[list, tuple, dict], device: Union[str, torch.device]) ->
     if isinstance(data, dict):
         return {k: to_cuda(v, device) for k, v in data.items()}
     if device is None:
-        return data.cuda(non_blocking=True)
+        return data.cuda(non_blocking=True) if hasattr(data, "cuda") else data
     else:
-        return data.to(device, non_blocking=True)
+        return data.to(device, non_blocking=True) if hasattr(data, "to") else data
 
 
 def ensure_size(x: Tensor) -> Tensor:
@@ -152,9 +152,13 @@ def get_data_batch(batch: Dict, cfg: Dict, align_fn=None) -> Dict[str, Tensor]:
             - "x_start": The noisy points.
             - "x_cond": The conditional features.
     """
-    if cfg.data.dataset == "PUNet":
-        clean_points = batch["clean_points"].squeeze()
-        noisy_points = batch["noisy_points"].squeeze()
+    if cfg.data.dataset in ["PUNet", "CompetitionShapeNet"]:
+        clean_points = batch["clean_points"]
+        noisy_points = batch["noisy_points"]
+        if clean_points.dim() == 4 and clean_points.size(1) == 1:
+            clean_points = clean_points.squeeze(1)
+        if noisy_points.dim() == 4 and noisy_points.size(1) == 1:
+            noisy_points = noisy_points.squeeze(1)
         clean_features = lr_features = None
     else:
         clean_points = batch["clean_points"].transpose(1, 2)

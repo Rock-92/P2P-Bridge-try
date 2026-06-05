@@ -1,4 +1,13 @@
 .vscode
+
+# Local competition data and generated submissions
+dataset_clean/
+test_noisy/
+result/
+result.zip
+outputs/
+outputs1/
+
 plot_superviz
 upsampling
 test
